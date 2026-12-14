@@ -1,0 +1,15 @@
+set_property -dict {PACKAGE_PIN N18 IOSTANDARD TMDS_33} [get_ports hdmi_tmds_clk_p]
+set_property -dict {PACKAGE_PIN P19 IOSTANDARD TMDS_33} [get_ports hdmi_tmds_clk_n]
+set_property -dict {PACKAGE_PIN V20 IOSTANDARD TMDS_33} [get_ports {hdmi_tmds_data_p[0]}]
+set_property -dict {PACKAGE_PIN W20 IOSTANDARD TMDS_33} [get_ports {hdmi_tmds_data_n[0]}]
+set_property -dict {PACKAGE_PIN T20 IOSTANDARD TMDS_33} [get_ports {hdmi_tmds_data_p[1]}]
+set_property -dict {PACKAGE_PIN U20 IOSTANDARD TMDS_33} [get_ports {hdmi_tmds_data_n[1]}]
+set_property -dict {PACKAGE_PIN N20 IOSTANDARD TMDS_33} [get_ports {hdmi_tmds_data_p[2]}]
+set_property -dict {PACKAGE_PIN P20 IOSTANDARD TMDS_33} [get_ports {hdmi_tmds_data_n[2]}]
+set_property -dict {PACKAGE_PIN U14 IOSTANDARD LVCMOS33} [get_ports hdmi_ddc_scl_io]
+set_property -dict {PACKAGE_PIN U15 IOSTANDARD LVCMOS33} [get_ports hdmi_ddc_sda_io]
+set_property -dict {PACKAGE_PIN T19 IOSTANDARD LVCMOS33} [get_ports hdmi_hpd]
+create_clock -name hdmi_pixel -period 13.468 [get_ports hdmi_tmds_clk_p]
+
+# Single-bit crossings into the capture control clock.
+set_false_path -to [get_pins -hier -regexp {.*(locked_ff_reg|overflow_ff_reg)\[0\]/D}]

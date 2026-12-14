@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "algorithm": "mosaic",
+      "params": {
+        "width": "16",
+        "height": "16"
+      }
+    },
+    {
+      "id": "n2",
+      "algorithm": "quantize",
+      "params": {
+        "levels": 6
+      }
+    }
+  ]
+}

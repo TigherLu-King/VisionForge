@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="deep-ocean" data-motion="on">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>VisionForge Studio</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/render.js" defer></script>
+  <script src="/app.js" defer></script>
+  <script src="/graph.js" defer></script>
+  <script src="/sources.js" defer></script>
+</head>
+<body>
+<div class="studio-ambience" aria-hidden="true"></div>
+<header class="workstation-header">
+  <div class="header-inner">
+    <div class="workstation-brand">
+      <span class="brand-mark" aria-hidden="true"><span></span></span>
+      <div class="brand-copy">
+        <h1>VisionForge <span>Studio</span></h1>
+        <p>FPGA 实时视频工作站</p>
+      </div>
+    </div>
+    <nav class="studio-nav" aria-label="工作区导航">
+      <a href="#studio-preview"><span class="line-icon monitor-icon" aria-hidden="true"></span>实时预览</a>
+      <a href="#studio-graph"><span class="line-icon nodes-icon" aria-hidden="true"></span>节点画布</a>
+      <a href="#studio-sources"><span class="line-icon assets-icon" aria-hidden="true"></span>视频源</a>
+    </nav>
+    <div class="header-actions">
+      <p class="chip" id="connection" data-state="connecting" role="status">正在连接板卡</p>
+      <details class="studio-preferences" id="studio-preferences">
+        <summary><span class="line-icon sliders-icon" aria-hidden="true"><i></i></span><span>外观</span></summary>
+        <div class="appearance-popover">
+          <div class="appearance-heading">
+            <h2>工作站外观</h2>
+            <button id="studio-theme-reset" type="button">恢复默认</button>
+          </div>
+          <label class="appearance-theme" for="studio-theme">
+            <span>主题</span>
+            <select id="studio-theme">
+              <option value="deep-ocean" selected>Deep Ocean</option>
+              <option value="cyber-purple">Cyber Purple</option>
+              <option value="aurora-green">Aurora Green</option>
+              <option value="graphite">Graphite</option>
+            </select>
+          </label>
+          <label class="appearance-range" for="studio-glow">
+            <span>背景光晕</span><output id="studio-glow-value" for="studio-glow">56%</output>
+            <input id="studio-glow" type="range" min="0" max="100" value="56">
+          </label>
+          <label class="appearance-range" for="studio-grid">
+            <span>网格透明度</span><output id="studio-grid-value" for="studio-grid">46%</output>
+            <input id="studio-grid" type="range" min="0" max="100" value="46">
+          </label>
+          <label class="appearance-range" for="studio-glass">
+            <span>面板透明度</span><output id="studio-glass-value" for="studio-glass">28%</output>
+            <input id="studio-glass" type="range" min="0" max="100" value="28">
+          </label>
+          <label class="appearance-motion"><span>界面动画</span><input id="studio-motion" type="checkbox" checked></label>
+        </div>
+      </details>
+    </div>
+  </div>
+</header>
+<main class="workspace">
+    <section class="panel viewer" id="studio-preview" aria-labelledby="preview-heading">
+      <div class="section-heading">
+        <h2 id="preview-heading"><span class="line-icon monitor-icon" aria-hidden="true"></span>实时预览</h2>
+        <output id="frame" class="frame-readout">等待 HDMI 视频</output>
+      </div>
+      <div class="video-surface">
+        <canvas id="result" width="1280" height="720" aria-label="FPGA 回传画面"></canvas>
+        <div class="preview-empty" id="preview-empty" data-state="connecting">
+          <span class="preview-symbol" aria-hidden="true"></span>
+          <p id="preview-empty-title">正在连接板卡</p>
+          <p id="preview-empty-detail">等待 PYNQ-Z2 和 HDMI 输入</p>
+        </div>
+      </div>
+      <dl class="metrics">
+        <div><dt>采集</dt><dd id="capture">—</dd></div>
+        <div><dt>处理</dt><dd id="process">—</dd></div>
+        <div><dt>完整预览</dt><dd id="complete">—</dd></div>
+        <div><dt>DMA 错误</dt><dd id="errors">—</dd></div>
+      </dl>
+    </section>
+  <aside class="tools-dock" aria-label="工作站工具">
+    <section class="panel controls" aria-labelledby="control-heading">
+      <div class="section-heading">
+        <h2 id="control-heading"><span class="line-icon sliders-icon" aria-hidden="true"><i></i></span>板端配置</h2>
+        <output id="version" class="section-readout">配置 —</output>
+      </div>
+      <label class="algorithm-picker">
+        <span>算法</span>
+        <select id="board-algorithm"><option value="" disabled>选择算法…</option></select>
+      </label>
+      <section class="board-inspector" aria-labelledby="board-node-title">
+        <h3 id="board-node-title">算法参数</h3>
+        <form id="board-parameters"></form>
+      </section>
+      <div class="actions board-actions">
+        <button id="bypass" class="restore-original">还原原视频</button>
+        <button id="snapshot">抓取同帧对照</button>
+      </div>
+      <p id="board-preview-state" role="status"></p>
+      <p id="feedback" role="status"></p>
+      <details class="runtime-details">
+        <summary>板端执行计划</summary>
+        <div id="graph-active">等待板端状态</div>
+      </details>
+      <section class="graph-plan-shell" aria-labelledby="graph-plan-heading">
+        <h3 id="graph-plan-heading">编译计划</h3>
+        <div id="graph-plan"></div>
+      </section>
+    </section>
+    <section class="panel sources" id="studio-sources" aria-labelledby="sources-heading">
+      <div class="section-heading">
+        <h2 id="sources-heading"><span class="line-icon assets-icon" aria-hidden="true"></span>视频源</h2>
+        <output id="source-projector-status" class="section-readout">投射窗口未打开</output>
+      </div>
+      <details class="source-manager" id="source-manager" open>
+        <summary>HDMI 投射与素材</summary>
+        <div class="source-manager-body">
+          <div class="source-projector">
+            <select id="source-display" aria-label="投射显示器"><option value="">在投射窗口中选择显示器</option></select>
+            <button id="source-open" type="button">打开投射窗口</button>
+          </div>
+          <div class="source-library">
+            <div class="source-heading">
+              <h3>本地素材库</h3>
+              <label class="file-button">导入素材<input id="source-import" type="file" multiple accept="image/*,.mp4,.avi,.cube,video/mp4,video/x-msvideo"></label>
+            </div>
+            <select id="source-assets" size="5" aria-label="本地图片、视频和 LUT"></select>
+            <div class="actions">
+              <button id="source-load" type="button" disabled>投射所选</button>
+              <button id="source-remove" type="button" disabled>移除</button>
+            </div>
+          </div>
+          <div class="source-capture">
+            <div class="source-heading"><h3>实时输入</h3></div>
+            <div class="actions">
+              <button id="source-camera" type="button">摄像头</button>
+              <button id="source-desktop" type="button">桌面捕获</button>
+              <button id="source-stop" type="button" hidden>停止捕获</button>
+            </div>
+            <div class="source-projector">
+              <select id="source-pattern" aria-label="测试信号">
+                <option value="bars">测试信号 · 彩条</option>
+                <option value="checker">测试信号 · 棋盘格</option>
+                <option value="gradient">测试信号 · 渐变</option>
+                <option value="motion">测试信号 · 移动图形</option>
+              </select>
+              <button id="source-show-pattern" type="button">投射测试图</button>
+            </div>
+          </div>
+          <div class="source-playback" aria-label="素材播放控制">
+            <input id="source-seek" type="range" min="0" max="0" step="0.01" value="0" aria-label="播放进度" disabled>
+            <div class="source-playback-controls">
+              <div class="actions">
+                <button id="source-play" type="button" disabled>播放</button>
+                <label class="source-loop"><input id="source-loop" type="checkbox" checked disabled>循环</label>
+                <select id="source-speed" aria-label="播放速度" disabled>
+                  <option value="0.25">0.25×</option><option value="0.5">0.5×</option>
+                  <option value="0.75">0.75×</option><option value="1" selected>1×</option>
+                  <option value="1.25">1.25×</option><option value="1.5">1.5×</option>
+                  <option value="1.75">1.75×</option><option value="2">2×</option>
+                </select>
+              </div>
+              <output id="source-time">—</output>
+            </div>
+          </div>
+          <p id="source-status" role="status"></p>
+        </div>
+      </details>
+    </section>
+  </aside>
+  <section class="panel graph" id="studio-graph" aria-labelledby="graph-heading">
+    <div class="section-heading">
+      <h2 id="graph-heading"><span class="line-icon nodes-icon" aria-hidden="true"></span>节点画布</h2>
+      <output id="graph-file-name" class="section-readout">未命名工程</output>
+    </div>
+    <div class="graph-tools">
+      <div class="actions graph-build">
+        <button id="graph-new">新建</button>
+        <div class="actions">
+          <input id="graph-preset-search" type="search" aria-label="搜索预设" aria-controls="graph-preset" placeholder="搜索预设">
+          <select id="graph-preset" aria-label="加载预设"><option value="">加载预设…</option></select>
+        </div>
+        <div class="node-add-group">
+          <input id="graph-search" type="search" aria-label="搜索算法" placeholder="搜索算法">
+          <select id="graph-algorithm" aria-label="算法库"></select>
+          <button id="graph-add">添加节点</button>
+        </div>
+      </div>
+      <div class="actions graph-apply-actions">
+        <button id="graph-bypass" class="restore-original">还原原视频</button>
+        <button id="graph-compile">编译计划</button>
+        <button id="graph-apply" class="primary">应用到板卡</button>
+      </div>
+    </div>
+    <div id="graph-group-tools" aria-label="节点分组与子画布"></div>
+    <div class="graph-editor">
+      <div class="graph-stage">
+        <div class="graph-viewport" id="graph-viewport" tabindex="0" aria-label="节点和连线">
+          <div id="graph-canvas"><svg id="graph-links" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg></div>
+        </div>
+        <div class="graph-stage-bar">
+          <span>拖动画布平移</span>
+          <div class="viewport-controls" aria-label="画布视图">
+            <button id="graph-zoom-out" type="button" aria-label="缩小画布" title="缩小画布">−</button>
+            <output id="graph-zoom-level" aria-label="缩放比例">100%</output>
+            <button id="graph-zoom-in" type="button" aria-label="放大画布" title="放大画布">+</button>
+            <button id="graph-zoom-reset" type="button" title="适应画布">适合</button>
+          </div>
+        </div>
+      </div>
+      <section class="graph-inspector" aria-labelledby="graph-node-title">
+        <h3 id="graph-node-title">节点参数</h3>
+        <div id="graph-node-tools" aria-label="当前节点操作"></div>
+        <form id="graph-parameters"></form>
+        <div id="graph-node-stats"></div>
+      </section>
+    </div>
+    <p id="graph-feedback" role="status"></p>
+    <div class="project-bar">
+      <div class="actions">
+        <input id="graph-name" aria-label="工程名" placeholder="工程名" maxlength="60">
+        <button id="graph-save">保存</button><button id="graph-save-as">另存</button>
+      </div>
+      <div class="actions">
+        <select id="graph-saved" aria-label="已保存工程"><option value="">选择工程…</option></select>
+        <button id="graph-open" disabled>重开</button>
+        <button id="graph-export">导出 JSON</button>
+        <label class="file-button">导入 JSON<input id="graph-import" type="file" accept=".json,application/json"></label>
+      </div>
+    </div>
+  </section>
+  <section id="comparison" class="panel" hidden>
+    <div class="section-heading"><h2>同帧对照</h2><output id="pair-frame"></output></div>
+    <div class="comparison-tools">
+      <label class="comparison-picker">
+        <span>对照方式</span>
+        <select id="compare-mode">
+          <option value="pair">并排</option>
+          <option value="wipe">分屏</option>
+          <option value="blend">透明叠加</option>
+        </select>
+      </label>
+      <label class="comparison-amount" id="compare-amount" hidden>
+        <span id="compare-label">原图占比</span>
+        <output id="compare-value" for="compare-slider">50%</output>
+        <input id="compare-slider" aria-labelledby="compare-label" type="range" min="0" max="100" value="50">
+      </label>
+    </div>
+    <div class="pair" id="comparison-images">
+      <figure><canvas id="original" width="1280" height="720"></canvas><figcaption>原始采集</figcaption></figure>
+      <figure><canvas id="paired" width="1280" height="720"></canvas><figcaption>FPGA 处理</figcaption></figure>
+    </div>
+  </section>
+</main>
+</body>
+</html>

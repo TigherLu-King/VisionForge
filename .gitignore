@@ -1,0 +1,39 @@
+# Vivado working files. Keep visionforge.xpr and visionforge.srcs/.
+/.Xil/
+/NA/
+/*.cache/
+/*.gen/
+/*.hw/
+/*.ip_user_files/
+/*.runs/
+/*.sim/
+*.jou
+*.log
+*.logfile
+*.str
+*.wdb
+*.pb
+*.dmp
+
+# Keep the board image, firmware and hardware handoffs for the included scripts.
+/build/*
+!/build/visionforge.bit
+!/build/visionforge.elf
+!/build/visionforge.xsa
+!/build/visionforge_hw.xsa
+
+# Local Python environments and caches. host/wheels/ is used for offline setup.
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.env
+.env.*
+!.env.example
+
+# Local editor and desktop metadata
+/.vscode/
+/.idea/
+Thumbs.db
+.DS_Store

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VisionForge HDMI 信号源</title>
+  <style>
+    html, body { margin: 0; width: 100%; height: 100%; background: #000; color: #eaf2fa; font: 14px system-ui, sans-serif; }
+    body { display: grid; grid-template-rows: 1fr auto; }
+    [hidden] { display: none !important; }
+    #projector-stage { position: relative; display: grid; place-items: center; min-height: 0; overflow: hidden; background: #000; container-type: size; }
+    #projector-stage :is(video, img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+    #projector-canvas { image-rendering: pixelated; }
+    #projector-motion { position: absolute; left: 50%; top: 50%; width: min(100%, calc(100cqh * 16 / 9));
+      aspect-ratio: 16 / 9; transform: translate(-50%, -50%); pointer-events: none; }
+    #projector-marker { position: absolute; top: calc(348 / 720 * 100%); left: 0; width: 10%;
+      height: calc(92 / 720 * 100%); background: #ffffff; will-change: transform; }
+    #projector-marker::after { content: ""; position: absolute; inset: calc(3 / 92 * 100%) calc(3 / 128 * 100%);
+      background: #7e119d; }
+    #projector-idle { color: #a2b3c5; margin: 1rem; text-align: center; }
+    #projector-stage:fullscreen { width: 100%; height: 100%; cursor: none; }
+    #projector-stage:fullscreen #projector-idle { display: none; }
+    .projector-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem; padding: .75rem;
+      background: #0f1b29; border-top: 1px solid #384b60; }
+    .projector-toolbar :is(select, button) { padding: .45rem .65rem; color: inherit; font: inherit;
+      background: #1b2d42; border: 1px solid #4f657d; border-radius: .35rem; }
+    #projector-feedback { color: #b8cbed; }
+  </style>
+  <script src="/projector.js" defer></script>
+</head>
+<body>
+  <main id="projector-stage" aria-label="投射画面">
+    <video id="projector-video" preload="auto" muted playsinline hidden></video>
+    <img id="projector-image" alt="投射素材" hidden>
+    <canvas id="projector-canvas" width="1280" height="720" aria-label="生成测试图" hidden></canvas>
+    <div id="projector-motion" aria-hidden="true" hidden><div id="projector-marker"></div></div>
+    <p id="projector-idle">请在工作台选择图像、影片、相机、桌面或测试图。</p>
+  </main>
+  <div class="projector-toolbar">
+    <select id="projector-display" aria-label="投射显示器"><option value="">当前显示器</option></select>
+    <button type="button" id="projector-fullscreen">全屏投射</button>
+    <button type="button" id="projector-close">关闭</button>
+    <output id="projector-feedback" role="status">选择显示器后点击全屏投射，或按 F 在当前显示器全屏。</output>
+  </div>
+</body>
+</html>

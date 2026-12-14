@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "algorithm": "median",
+      "params": {
+        "amount": 256
+      }
+    },
+    {
+      "id": "n2",
+      "algorithm": "gaussian",
+      "params": {
+        "amount": 256
+      }
+    },
+    {
+      "id": "n3",
+      "algorithm": "median",
+      "params": {
+        "amount": 256
+      }
+    },
+    {
+      "id": "n4",
+      "algorithm": "sobel",
+      "params": {
+        "threshold": 72,
+        "compose": "edge",
+        "outline_threshold": 100
+      }
+    },
+    {
+      "id": "n5",
+      "algorithm": "pseudocolor",
+      "params": {
+        "palette": "blueprint"
+      }
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "algorithm": "color-matrix",
+      "params": {
+        "rr": 284,
+        "rg": -11,
+        "rb": -16,
+        "gr": 0,
+        "gg": 242,
+        "gb": 24,
+        "br": -32,
+        "bg": 19,
+        "bb": 263,
+        "r_bias": 3,
+        "g_bias": -5,
+        "b_bias": 8
+      }
+    },
+    {
+      "id": "n2",
+      "algorithm": "contrast",
+      "params": {
+        "gain": 112
+      }
+    },
+    {
+      "id": "n3",
+      "algorithm": "gamma",
+      "params": {
+        "gamma": 110
+      }
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "algorithm": "gaussian",
+      "params": {
+        "amount": 256
+      }
+    },
+    {
+      "id": "n2",
+      "algorithm": "sobel",
+      "params": {
+        "threshold": 72,
+        "compose": "edge",
+        "outline_threshold": 100
+      }
+    },
+    {
+      "id": "n3",
+      "algorithm": "pseudocolor",
+      "params": {
+        "palette": "blueprint"
+      }
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+# Keep binary artifacts byte-for-byte on Windows and Linux.
+*.bit binary
+*.elf binary
+*.xsa binary
+*.whl binary
+*.jpg binary
+*.png binary
+*.pdf binary

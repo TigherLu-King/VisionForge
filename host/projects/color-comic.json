@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "algorithm": "gaussian",
+      "params": {
+        "amount": 160
+      }
+    },
+    {
+      "id": "n2",
+      "algorithm": "quantize",
+      "params": {
+        "levels": 7
+      }
+    },
+    {
+      "id": "n3",
+      "algorithm": "sobel",
+      "params": {
+        "threshold": 72,
+        "compose": "comic",
+        "outline_threshold": 100
+      }
+    }
+  ]
+}
